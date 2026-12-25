@@ -31,15 +31,12 @@
     align-items: center;
     overflow-x: hidden;
   }
-
-  /* Ambient Starfield */
   #bg-stars {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 0;
   }
-
   main {
     position: relative;
     z-index: 1;
@@ -49,14 +46,11 @@
     flex-direction: column;
     align-items: center;
   }
-
-  /* 3D Cinematic Stage */
   .arena {
     width: 100%;
     perspective: 1200px;
     margin: 4px 0 16px;
   }
-
   .card-stage {
     position: relative;
     width: 100%;
@@ -71,60 +65,34 @@
     overflow: hidden;
     background: #08122b;
   }
-
   .card-stage.reveal-anim {
     animation: arenaEntrance 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-
   @keyframes arenaEntrance {
-    0% {
-      opacity: 0;
-      transform: scale(0.88) rotateY(-12deg) translateY(24px);
-      filter: brightness(1.6) blur(4px);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1) rotateY(0deg) translateY(0);
-      filter: brightness(1) blur(0);
-    }
+    0% { opacity: 0; transform: scale(0.88) rotateY(-12deg) translateY(24px); filter: brightness(1.6) blur(4px); }
+    100% { opacity: 1; transform: scale(1) rotateY(0deg) translateY(0); filter: brightness(1) blur(0); }
   }
-
   canvas {
     display: block;
     width: 100%;
     height: 100%;
     border-radius: 16px;
   }
-
   #fx-canvas {
     position: absolute;
     inset: 0;
     pointer-events: none;
   }
-
-  /* Light Sweep Sheen */
   .sheen {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      115deg,
-      transparent 20%,
-      rgba(255, 243, 176, 0.22) 48%,
-      rgba(255, 255, 255, 0.35) 50%,
-      rgba(255, 243, 176, 0.18) 52%,
-      transparent 80%
-    );
+    background: linear-gradient(115deg, transparent 20%, rgba(255, 243, 176, 0.22) 48%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 243, 176, 0.18) 52%, transparent 80%);
     transform: translateX(-140%);
     pointer-events: none;
   }
-  .sheen.sweep {
-    animation: goldSweep 2.2s ease-in-out 0.35s forwards;
-  }
-  @keyframes goldSweep {
-    to { transform: translateX(140%); }
-  }
+  .sheen.sweep { animation: goldSweep 2.2s ease-in-out 0.35s forwards; }
+  @keyframes goldSweep { to { transform: translateX(140%); } }
 
-  /* Recipient Envelope Overlay */
   #curtain {
     position: fixed;
     inset: 0;
@@ -138,35 +106,22 @@
     text-align: center;
     transition: opacity 0.75s ease, visibility 0.75s ease;
   }
-  #curtain.opened {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+  #curtain.opened { opacity: 0; visibility: hidden; pointer-events: none; }
   .star-emblem {
     font-size: 52px;
     filter: drop-shadow(0 0 22px rgba(255, 215, 0, 0.85));
     animation: pulseStar 2s infinite ease-in-out;
   }
-  @keyframes pulseStar {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.14); }
-  }
+  @keyframes pulseStar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
   .curtain-title {
     font-family: 'Cinzel', serif;
     font-size: 24px;
     font-weight: 700;
     color: var(--gold-light);
     margin: 14px 0 6px;
-    letter-spacing: 0.5px;
   }
-  .curtain-sub {
-    color: #cbd5e1;
-    font-size: 15px;
-    margin: 0 0 24px;
-  }
+  .curtain-sub { color: #cbd5e1; font-size: 15px; margin: 0 0 24px; }
 
-  /* Controls Panel */
   .panel {
     width: 100%;
     background: rgba(13, 28, 66, 0.72);
@@ -205,7 +160,6 @@
     border-color: var(--gold-light);
     box-shadow: 0 0 0 3px rgba(255, 209, 92, 0.2);
   }
-
   .btn {
     width: 100%;
     padding: 13px 16px;
@@ -214,35 +168,45 @@
     border: none;
     font: 700 15px 'Plus Jakarta Sans', sans-serif;
     cursor: pointer;
-    transition: transform 0.15s ease, filter 0.2s ease;
+    transition: transform 0.15s ease, opacity 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
   }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
   .btn:active { transform: scale(0.98); }
-  .btn-gold {
+  .btn-video {
     background: linear-gradient(135deg, #ffe27a 0%, #f5b921 55%, #d4940a 100%);
     color: #161104;
-    box-shadow: 0 6px 18px rgba(245, 185, 33, 0.32);
+    box-shadow: 0 6px 18px rgba(245, 185, 33, 0.35);
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #1b5e43 0%, #14532d 100%);
+    color: #fff3b0;
+    border: 1.5px solid rgba(255, 209, 92, 0.55);
   }
   .btn-outline {
     background: rgba(255, 255, 255, 0.07);
     color: var(--gold-light);
     border: 1.5px solid rgba(255, 209, 92, 0.55);
   }
-  .btn-video {
-    background: linear-gradient(135deg, #1b4d3e 0%, #14532d 100%);
-    color: #fff3b0;
-    border: 1.5px solid rgba(255, 209, 92, 0.45);
-  }
-  .btn-open {
-    width: auto;
-    padding: 14px 28px;
-    font-size: 16px;
-    border-radius: 999px;
-  }
+  .btn-open { width: auto; padding: 14px 28px; font-size: 16px; border-radius: 999px; }
 
+  .progress-wrap {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f5b921, #fff3b0);
+    transition: width 0.1s linear;
+  }
   #status {
     margin: 8px 0 0;
     font-size: 13px;
@@ -263,18 +227,16 @@
 
 <canvas id="bg-stars"></canvas>
 
-<!-- Cinematic Welcome Curtain when opened via personal link -->
 <div id="curtain" hidden>
   <div class="star-emblem">✦</div>
   <div class="curtain-title" id="curtain-heading">A Christmas Blessing For You</div>
   <p class="curtain-sub" id="curtain-sender">Sent with warm wishes</p>
-  <button class="btn btn-gold btn-open" id="open-btn">✨ Unwrap Your Card</button>
+  <button class="btn btn-video btn-open" id="open-btn">✨ Unwrap Your Card</button>
 </div>
 
 <main>
   <div class="arena" id="arena">
     <div class="card-stage" id="card-stage">
-      <!-- High-DPI 1440x2160 Canvas for Crisp Graphics -->
       <canvas id="c" width="1440" height="2160" aria-label="Christmas greeting card"></canvas>
       <canvas id="fx-canvas" width="720" height="1080"></canvas>
       <div class="sheen" id="sheen"></div>
@@ -288,15 +250,18 @@
       <input id="to" placeholder="Well-wisher's name" aria-label="Their name">
       <input id="from" value="Sumanth" aria-label="Your name">
     </div>
+    <button class="btn btn-video" id="share-video">🎬 Share Animated Video Card</button>
     <button class="btn btn-gold" id="share">🖼️ Share HD Picture Card</button>
     <button class="btn btn-outline" id="copy">✨ Copy Cinematic Arena Link</button>
-    <button class="btn btn-video" id="record">🎬 Download 5s Animated Video Card</button>
+    <div class="progress-wrap" id="prog-wrap" hidden>
+      <div class="progress-bar" id="prog-bar"></div>
+    </div>
     <p id="status" aria-live="polite"></p>
   </section>
 
   <!-- Recipient Controls -->
   <div class="recipient-actions" id="recipient-bar" hidden>
-    <button class="btn btn-gold" id="save-mine">⬇️ Save My HD Card</button>
+    <button class="btn btn-video" id="save-mine">⬇️ Save My HD Card</button>
     <button class="btn btn-outline" id="make-own">🎄 Send One Back</button>
   </div>
 </main>
@@ -314,25 +279,23 @@ const fxCtx = fxCanvas.getContext('2d');
 const img = new Image();
 img.crossOrigin = 'anonymous';
 
-// Wait for Google Fonts before initial draw
 Promise.all([
   document.fonts.load('700 64px "Cinzel"'),
   document.fonts.load('400 54px "Great Vibes"')
 ]).then(() => { if (img.complete) draw(); });
 
-function drawMetallicText(context, text, x, y, font, maxWidth) {
+function drawMetallicText(context, text, x, y, font, maxWidth, alpha = 1) {
   context.save();
+  context.globalAlpha = alpha;
   context.font = font;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
 
-  // Soft warm shadow for 3D depth
   context.shadowColor = 'rgba(65, 35, 0, 0.35)';
   context.shadowBlur = 10;
   context.shadowOffsetX = 0;
   context.shadowOffsetY = 4;
 
-  // Multi-stop gold foil gradient matching card.jpg
   const grad = context.createLinearGradient(x - 240, y - 35, x + 240, y + 35);
   grad.addColorStop(0.0, '#7a4900');
   grad.addColorStop(0.25, '#c98a06');
@@ -343,7 +306,6 @@ function drawMetallicText(context, text, x, y, font, maxWidth) {
   context.fillStyle = grad;
   context.fillText(text, x, y, maxWidth);
 
-  // Crisp subtle highlight stroke
   context.shadowColor = 'transparent';
   context.lineWidth = 1.2;
   context.strokeStyle = 'rgba(110, 63, 0, 0.45)';
@@ -351,8 +313,9 @@ function drawMetallicText(context, text, x, y, font, maxWidth) {
   context.restore();
 }
 
-function drawOrnamentalLine(context, cx, y, halfWidth) {
+function drawOrnamentalLine(context, cx, y, halfWidth, alpha = 1) {
   context.save();
+  context.globalAlpha = alpha;
   const grad = context.createLinearGradient(cx - halfWidth, y, cx + halfWidth, y);
   grad.addColorStop(0, 'rgba(184, 134, 11, 0)');
   grad.addColorStop(0.5, 'rgba(184, 134, 11, 0.85)');
@@ -364,7 +327,6 @@ function drawOrnamentalLine(context, cx, y, halfWidth) {
   context.lineTo(cx + halfWidth, y);
   context.stroke();
 
-  // Center diamond accent
   context.fillStyle = '#b8860b';
   context.beginPath();
   context.moveTo(cx, y - 7);
@@ -376,55 +338,71 @@ function drawOrnamentalLine(context, cx, y, halfWidth) {
   context.restore();
 }
 
-function draw(shimmerPhase = -1) {
+function draw(videoProgress = -1) {
   const W = canvas.width;  // 1440
   const H = canvas.height; // 2160
   ctx.clearRect(0, 0, W, H);
+
+  // Subtle cinematic zoom-in during video export (1.0 -> 1.04)
+  ctx.save();
+  if (videoProgress >= 0) {
+    const scale = 1 + 0.04 * Math.sin(videoProgress * Math.PI * 0.5);
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(scale, scale);
+    ctx.translate(-W / 2, -H / 2);
+  }
   ctx.drawImage(img, 0, 0, W, H);
+  ctx.restore();
 
   const name = (q.get('to') || $('to').value).trim();
   const from = (q.get('to') ? (q.get('from') || '') : $('from').value).trim();
-
-  // Coordinates calibrated to bottom-right cream space beside circular portrait
   const centerX = 1005;
 
+  // Smooth fade-in of name during first 35% of video
+  const textAlpha = videoProgress >= 0 ? Math.min(1, videoProgress / 0.32) : 1;
+  const slideOffset = videoProgress >= 0 ? (1 - textAlpha) * 24 : 0;
+
   if (name) {
-    drawOrnamentalLine(ctx, centerX, 1815, 290);
+    drawOrnamentalLine(ctx, centerX, 1815 + slideOffset, 290 * textAlpha, textAlpha);
 
     ctx.save();
+    ctx.globalAlpha = textAlpha;
     ctx.font = '700 42px "Cinzel", Georgia, serif';
     ctx.fillStyle = '#14532d';
     ctx.textAlign = 'center';
-    ctx.fillText('DEAR', centerX, 1872, 680);
+    ctx.fillText('DEAR', centerX, 1872 + slideOffset, 680);
     ctx.restore();
 
     drawMetallicText(
       ctx,
       name.toUpperCase(),
       centerX,
-      1952,
+      1952 + slideOffset,
       '800 76px "Cinzel", Georgia, serif',
-      700
+      700,
+      textAlpha
     );
 
-    drawOrnamentalLine(ctx, centerX, 2012, 290);
+    drawOrnamentalLine(ctx, centerX, 2012 + slideOffset, 290 * textAlpha, textAlpha);
   }
 
   if (from) {
     ctx.save();
+    ctx.globalAlpha = textAlpha;
     ctx.font = '400 62px "Great Vibes", Georgia, cursive';
     ctx.fillStyle = '#8b111e';
     ctx.textAlign = 'center';
-    ctx.fillText('With love, ' + from, centerX, 2078, 700);
+    ctx.fillText('With love, ' + from, centerX, 2078 + slideOffset, 700);
     ctx.restore();
   }
 
-  // Optional animated light sweep when recording video
-  if (shimmerPhase >= 0 && shimmerPhase <= 1) {
-    const sx = W * (-0.3 + shimmerPhase * 1.6);
-    const sweep = ctx.createLinearGradient(sx - 180, 0, sx + 180, H * 0.4);
+  // Golden light sweep across card during video playback
+  if (videoProgress >= 0.15 && videoProgress <= 0.75) {
+    const phase = (videoProgress - 0.15) / 0.6;
+    const sx = W * (-0.3 + phase * 1.6);
+    const sweep = ctx.createLinearGradient(sx - 220, 0, sx + 220, H * 0.45);
     sweep.addColorStop(0, 'rgba(255,255,255,0)');
-    sweep.addColorStop(0.5, 'rgba(255, 246, 196, 0.28)');
+    sweep.addColorStop(0.5, 'rgba(255, 246, 196, 0.30)');
     sweep.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = sweep;
     ctx.fillRect(0, 0, W, H);
@@ -434,36 +412,32 @@ function draw(shimmerPhase = -1) {
 img.onload = () => draw();
 img.src = 'card.jpg';
 
-/* -------------------------------------------
-   Live Particle Arena (Gold Snow + Star Halo)
--------------------------------------------- */
-const particles = Array.from({ length: 58 }, () => ({
+/* Live Particle Arena */
+const particles = Array.from({ length: 62 }, () => ({
   x: Math.random() * 720,
   y: Math.random() * 1080,
-  r: 1.4 + Math.random() * 3.2,
-  vy: 0.45 + Math.random() * 1.15,
-  vx: (Math.random() - 0.5) * 0.55,
-  alpha: 0.35 + Math.random() * 0.65,
-  gold: Math.random() > 0.35
+  r: 1.5 + Math.random() * 3.4,
+  vy: 0.6 + Math.random() * 1.3,
+  vx: (Math.random() - 0.5) * 0.6,
+  alpha: 0.4 + Math.random() * 0.6,
+  gold: Math.random() > 0.3
 }));
 
 let tick = 0;
 function animateArena() {
-  tick += 0.03;
+  tick += 0.035;
   fxCtx.clearRect(0, 0, 720, 1080);
 
-  // Subtle pulsing halo around Star of Bethlehem (approx x:360, y:328 on 720x1080)
-  const pulse = 0.28 + Math.sin(tick * 1.6) * 0.14;
-  const halo = fxCtx.createRadialGradient(360, 328, 4, 360, 328, 125);
+  const pulse = 0.30 + Math.sin(tick * 1.8) * 0.16;
+  const halo = fxCtx.createRadialGradient(360, 328, 4, 360, 328, 130);
   halo.addColorStop(0, `rgba(255, 248, 200, ${pulse})`);
-  halo.addColorStop(0.5, `rgba(255, 210, 77, ${pulse * 0.45})`);
+  halo.addColorStop(0.5, `rgba(255, 210, 77, ${pulse * 0.48})`);
   halo.addColorStop(1, 'rgba(255, 210, 77, 0)');
   fxCtx.fillStyle = halo;
   fxCtx.beginPath();
-  fxCtx.arc(360, 328, 125, 0, Math.PI * 2);
+  fxCtx.arc(360, 328, 130, 0, Math.PI * 2);
   fxCtx.fill();
 
-  // Drifting golden dust & snowflakes
   for (const p of particles) {
     p.y += p.vy;
     p.x += p.vx + Math.sin(tick + p.y * 0.015) * 0.25;
@@ -482,7 +456,7 @@ function animateArena() {
 }
 animateArena();
 
-/* Background Ambient Starfield */
+/* Background Starfield */
 const bgCanvas = $('bg-stars');
 const bgCtx = bgCanvas.getContext('2d');
 let bgStars = [];
@@ -511,7 +485,7 @@ resizeBg();
   requestAnimationFrame(drawBgStars);
 })();
 
-/* 3D Interactive Tilt on Mouse / Touch */
+/* 3D Interactive Tilt */
 const stage = $('card-stage');
 function handleTilt(clientX, clientY) {
   const rect = stage.getBoundingClientRect();
@@ -526,29 +500,29 @@ stage.addEventListener('touchmove', e => {
 stage.addEventListener('mouseleave', () => { stage.style.transform = 'rotateY(0deg) rotateX(0deg)'; });
 stage.addEventListener('touchend', () => { stage.style.transform = 'rotateY(0deg) rotateX(0deg)'; });
 
-/* Gentle Synthesized Christmas Bell Chime (Web Audio API) */
-function playChime() {
+/* Synthesized Bell Chime (supports optional MediaStreamAudioDestinationNode for video recording) */
+function playChime(destNode = null) {
   try {
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
-    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+    const ac = destNode ? destNode.context : new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
     notes.forEach((freq, idx) => {
       const osc = ac.createOscillator();
       const gain = ac.createGain();
-      osc.type = 'sine';
+      osc.type = 'triangle';
       osc.frequency.value = freq;
-      const start = ac.currentTime + idx * 0.16;
+      const start = ac.currentTime + 0.15 + idx * 0.28;
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.4);
+      gain.gain.exponentialRampToValueAtTime(0.14, start + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.5);
       osc.connect(gain);
-      gain.connect(ac.destination);
+      if (destNode) gain.connect(destNode);
+      else gain.connect(ac.destination);
       osc.start(start);
-      osc.stop(start + 1.45);
+      osc.stop(start + 1.55);
     });
   } catch {}
 }
 
-/* Mode Switching: Sender vs. Recipient */
 if (hasRecipient) {
   const toName = q.get('to').trim();
   const fromName = (q.get('from') || '').trim();
@@ -569,10 +543,9 @@ if (hasRecipient) {
 }
 
 $('to').oninput = $('from').oninput = () => draw();
+const ready = () => $('to').value.trim() || ($('status').textContent = "Enter a well-wisher's name first.", false);
 
-const ready = () => $('to').value.trim() || ($('status').textContent = 'Enter a well-wisher\'s name first.', false);
-
-/* Share High-Res Image Card */
+/* Share HD Image Card */
 function exportImage(filename) {
   draw();
   canvas.toBlob(async blob => {
@@ -587,7 +560,6 @@ function exportImage(filename) {
     $('status').textContent = 'HD Card downloaded.';
   }, 'image/jpeg', 0.96);
 }
-
 $('share').onclick = () => { if (ready()) exportImage('christmas-blessing-hd.jpg'); };
 $('save-mine').onclick = () => exportImage('my-christmas-blessing.jpg');
 $('make-own').onclick = () => { location.href = location.origin + location.pathname; };
@@ -607,47 +579,121 @@ $('copy').onclick = async () => {
   }
 };
 
-/* Record 5-Second Animated Video Card Directly in Browser */
-$('record').onclick = async () => {
+/* Pick Best Shareable Video Format (MP4 first for WhatsApp/Android, WebM fallback) */
+function getBestVideoMime() {
+  const candidates = [
+    'video/mp4;codecs=avc1,mp4a.40.2',
+    'video/mp4;codecs=h264,aac',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm'
+  ];
+  for (const type of candidates) {
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(type)) return type;
+  }
+  return '';
+}
+
+/* Direct Shareable Animated Video Card (4.5s MP4 with Chime Audio) */
+$('share-video').onclick = async () => {
   if (!ready()) return;
-  if (!window.MediaRecorder) {
-    $('status').textContent = 'Video recording is not supported on this browser; use HD Picture Card instead.';
+  const mimeType = getBestVideoMime();
+  if (!mimeType) {
+    $('status').textContent = 'Video export is not supported on this browser; use HD Picture Card.';
     return;
   }
-  $('status').textContent = 'Rendering 5s cinematic video... please wait.';
+
+  const btn = $('share-video');
+  btn.disabled = true;
+  $('prog-wrap').hidden = false;
+  $('prog-bar').style.width = '0%';
+  $('status').textContent = 'Creating animated video card (4.5s)...';
+
   const recCanvas = document.createElement('canvas');
   recCanvas.width = 720;
   recCanvas.height = 1080;
   const rCtx = recCanvas.getContext('2d');
 
-  const stream = recCanvas.captureStream(30);
-  const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+  // Combine video stream + synthesized chime audio stream
+  const videoStream = recCanvas.captureStream(30);
+  let combinedStream = videoStream;
+  let audioCtx = null;
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const audioDest = audioCtx.createMediaStreamDestination();
+    playChime(audioDest);
+    combinedStream = new MediaStream([
+      ...videoStream.getVideoTracks(),
+      ...audioDest.stream.getAudioTracks()
+    ]);
+  } catch {}
+
+  const isMp4 = mimeType.includes('mp4');
+  const ext = isMp4 ? 'mp4' : 'webm';
+  const fileMime = isMp4 ? 'video/mp4' : 'video/webm';
+
+  const recorder = new MediaRecorder(combinedStream, {
+    mimeType,
+    videoBitsPerSecond: 3_500_000
+  });
   const chunks = [];
-  recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-  recorder.onstop = () => {
-    const blob = new Blob(chunks, { type: 'video/webm' });
+  recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+
+  recorder.onstop = async () => {
+    if (audioCtx) { try { audioCtx.close(); } catch {} }
+    btn.disabled = false;
+    $('prog-wrap').hidden = true;
+    draw(); // Reset static canvas
+
+    const toClean = $('to').value.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+    const filename = `Merry-Christmas-${toClean}.${ext}`;
+    const blob = new Blob(chunks, { type: fileMime });
+    const file = new File([blob], filename, { type: fileMime });
+
+    // Directly launch native mobile share sheet (WhatsApp, Instagram, etc.)
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      $('status').textContent = 'Opening share sheet...';
+      try {
+        await navigator.share({
+          files: [file],
+          title: `Merry Christmas, ${$('to').value.trim()}!`,
+          text: `✨ Merry Christmas, ${$('to').value.trim()}! 🎄`
+        });
+        $('status').textContent = 'Animated video card shared!';
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          $('status').textContent = 'Share canceled.';
+          return;
+        }
+      }
+    }
+
+    // Fallback download for desktop browsers
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `Merry-Christmas-${$('to').value.trim()}.webm`;
+    a.download = filename;
     a.click();
-    $('status').textContent = 'Animated video card downloaded!';
+    $('status').textContent = `Video saved (${ext.toUpperCase()}). Attach it in WhatsApp!`;
   };
 
   recorder.start();
   const start = performance.now();
-  const duration = 5000;
+  const duration = 4500;
 
   function renderFrame(now) {
     const progress = Math.min((now - start) / duration, 1);
-    draw(progress < 0.45 ? progress / 0.45 : -1);
+    $('prog-bar').style.width = `${Math.round(progress * 100)}%`;
+
+    draw(progress);
     rCtx.clearRect(0, 0, 720, 1080);
     rCtx.drawImage(canvas, 0, 0, 720, 1080);
     rCtx.drawImage(fxCanvas, 0, 0, 720, 1080);
+
     if (progress < 1) {
       requestAnimationFrame(renderFrame);
     } else {
       recorder.stop();
-      draw();
     }
   }
   requestAnimationFrame(renderFrame);

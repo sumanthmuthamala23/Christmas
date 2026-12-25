@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Merry Christmas 🎄 | Personal Blessing</title>
 <meta property="og:title" content="Merry Christmas 🎄">
 <meta property="og:description" content="Tap to unwrap your personal Christmas blessing">
@@ -105,7 +105,7 @@
 
   .panel {
     width: 100%;
-    background: rgba(13, 28, 66, 0.75);
+    background: rgba(13, 28, 66, 0.78);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 209, 92, 0.35);
     border-radius: 16px;
@@ -159,9 +159,20 @@
     color: #161104;
     box-shadow: 0 6px 18px rgba(245, 185, 33, 0.35);
   }
-  .btn-wa {
+  .btn-send-now {
     background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
     color: #fff;
+    box-shadow: 0 0 22px rgba(37, 211, 102, 0.45);
+    animation: pulseBtn 1.5s infinite ease-in-out;
+  }
+  @keyframes pulseBtn {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
+  .btn-wa {
+    background: rgba(37, 211, 102, 0.16);
+    color: #6ee7b7;
+    border: 1.5px solid rgba(37, 211, 102, 0.55);
   }
   .btn-gold {
     background: linear-gradient(135deg, #1b5e43 0%, #14532d 100%);
@@ -195,6 +206,7 @@
     color: var(--gold-light);
     text-align: center;
     min-height: 18px;
+    line-height: 1.4;
   }
   .recipient-actions {
     width: 100%;
@@ -208,9 +220,6 @@
 <body>
 
 <canvas id="bg-stars"></canvas>
-
-<!-- Background Song (Place music.mp3 in your GitHub repo root) -->
-<audio id="bg-song" src="music.mp3" preload="auto" crossorigin="anonymous"></audio>
 
 <div id="curtain" hidden>
   <div class="star-emblem">✦</div>
@@ -235,10 +244,17 @@
       <input id="to" placeholder="Well-wisher's name" aria-label="Their name">
       <input id="from" value="Sumanth" aria-label="Your name">
     </div>
-    <button class="btn btn-video" id="share-video">🎬 Share Animated Video Card (with Music)</button>
+
+    <!-- Step 1: Render Video -->
+    <button class="btn btn-video" id="render-video">🎬 Create Animated Video Card (with Music)</button>
+
+    <!-- Step 2: Fresh-Tap Direct Share Button (Appears right after render so mobile share sheet never expires) -->
+    <button class="btn btn-send-now" id="send-video-now" hidden>📤 Tap Here to Share Video Now</button>
+
     <button class="btn btn-wa" id="share-wa">💬 Share Interactive Link on WhatsApp</button>
     <button class="btn btn-gold" id="share">🖼️ Share HD Picture Card</button>
     <button class="btn btn-outline" id="copy">📋 Copy Personal Link</button>
+
     <div class="progress-wrap" id="prog-wrap" hidden>
       <div class="progress-bar" id="prog-bar"></div>
     </div>
@@ -261,11 +277,11 @@ const canvas = $('c');
 const ctx = canvas.getContext('2d');
 const fxCanvas = $('fx-canvas');
 const fxCtx = fxCanvas.getContext('2d');
-const song = $('bg-song');
 
-// Best melodic opening segment of the attached music-box carol (0:00 to 0:06)
-const CLIP_START = 0.0;
-const CLIP_DURATION = 6.0;
+const CLIP_DURATION = 5.8; // under 6s so WhatsApp can offer GIF mode
+let readyVideoFile = null;
+let readyVideoUrl = null;
+let cachedSongBuffer = null;
 
 const img = new Image();
 img.crossOrigin = 'anonymous';
@@ -273,7 +289,7 @@ img.crossOrigin = 'anonymous';
 Promise.all([
   document.fonts.load('700 64px "Cinzel"'),
   document.fonts.load('400 54px "Great Vibes"')
-]).then(() => { if (img.complete) draw(); });
+]).then(() => draw());
 
 function drawMetallicText(context, text, x, y, font, maxWidth, alpha = 1) {
   context.save();
@@ -330,6 +346,7 @@ function drawOrnamentalLine(context, cx, y, halfWidth, alpha = 1) {
 }
 
 function draw(videoProgress = -1) {
+  if (!img.complete || !img.naturalWidth) return;
   const W = canvas.width;  // 1440
   const H = canvas.height; // 2160
   ctx.clearRect(0, 0, W, H);
@@ -398,6 +415,7 @@ function draw(videoProgress = -1) {
 }
 
 img.onload = () => draw();
+img.onerror = () => { $('status').textContent = 'card.jpg did not load. Check that it is in the repository.'; };
 img.src = 'card.jpg';
 
 /* Live Particle Arena */
@@ -488,6 +506,58 @@ stage.addEventListener('touchmove', e => {
 stage.addEventListener('mouseleave', () => { stage.style.transform = 'rotateY(0deg) rotateX(0deg)'; });
 stage.addEventListener('touchend', () => { stage.style.transform = 'rotateY(0deg) rotateX(0deg)'; });
 
+/* Reliable Audio Engine: Decodes music.mp3 cleanly, with built-in "We Wish You a Merry Christmas" music-box fallback */
+async function startAudioTrack(audioCtx, destNode = null) {
+  try {
+    if (!cachedSongBuffer) {
+      const resp = await fetch('music.mp3');
+      if (resp.ok) {
+        const arr = await resp.arrayBuffer();
+        cachedSongBuffer = await audioCtx.decodeAudioData(arr);
+      }
+    }
+    if (cachedSongBuffer) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = cachedSongBuffer;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.95, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.95, audioCtx.currentTime + CLIP_DURATION - 0.6);
+      gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + CLIP_DURATION);
+      src.connect(gain);
+      if (destNode) gain.connect(destNode);
+      gain.connect(audioCtx.destination);
+      src.start(0, 0, CLIP_DURATION);
+      return src;
+    }
+  } catch {}
+
+  // Built-in Music Box Melody ("We Wish You a Merry Christmas" opening phrase) if music.mp3 isn't uploaded yet
+  const melody = [
+    [261.63, 0.0, 0.35], [349.23, 0.35, 0.35], [349.23, 0.70, 0.18], [392.00, 0.88, 0.18],
+    [349.23, 1.06, 0.18], [329.63, 1.24, 0.18], [293.66, 1.42, 0.35], [293.66, 1.77, 0.35],
+    [293.66, 2.12, 0.35], [392.00, 2.47, 0.35], [392.00, 2.82, 0.18], [440.00, 3.00, 0.18],
+    [392.00, 3.18, 0.18], [349.23, 3.36, 0.18], [329.63, 3.54, 0.35], [261.63, 3.89, 0.35],
+    [261.63, 4.24, 0.35], [440.00, 4.59, 0.35], [440.00, 4.94, 0.18], [493.88, 5.12, 0.18],
+    [440.00, 5.30, 0.18], [392.00, 5.48, 0.18], [349.23, 5.66, 0.34]
+  ];
+  melody.forEach(([freq, offset, dur]) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const t0 = audioCtx.currentTime + offset;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.16, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.45);
+    osc.connect(gain);
+    if (destNode) gain.connect(destNode);
+    gain.connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.5);
+  });
+  return null;
+}
+
 /* Recipient Reveal */
 if (hasRecipient) {
   const toName = q.get('to').trim();
@@ -497,20 +567,26 @@ if (hasRecipient) {
   $('curtain-heading').textContent = `Merry Christmas, ${toName}!`;
   if (fromName) $('curtain-sender').textContent = `A special blessing from ${fromName}`;
 
-  $('open-btn').onclick = () => {
-    song.currentTime = CLIP_START;
-    song.loop = true;
-    song.play().catch(() => {});
+  $('open-btn').onclick = async () => {
     $('curtain').classList.add('opened');
     stage.classList.add('reveal-anim');
     $('sheen').classList.add('sweep');
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      await ac.resume();
+      await startAudioTrack(ac);
+    } catch {}
   };
 } else {
   $('maker').hidden = false;
   $('sheen').classList.add('sweep');
 }
 
-$('to').oninput = $('from').oninput = () => draw();
+$('to').oninput = $('from').oninput = () => {
+  draw();
+  $('send-video-now').hidden = true;
+};
+
 const ready = () => $('to').value.trim() || ($('status').textContent = "Enter a well-wisher's name first.", false);
 
 function buildSharePayload() {
@@ -521,7 +597,6 @@ function buildSharePayload() {
   return { toVal, fromVal, url, text };
 }
 
-/* Direct WhatsApp Share (Works on Desktop & Mobile) */
 $('share-wa').onclick = () => {
   if (!ready()) return;
   const { text } = buildSharePayload();
@@ -529,13 +604,13 @@ $('share-wa').onclick = () => {
   $('status').textContent = 'Opening WhatsApp...';
 };
 
-/* Share HD Image Card */
 function exportImage(filename) {
   draw();
   canvas.toBlob(async blob => {
     const file = new File([blob], filename, { type: 'image/jpeg' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); return; } catch {}
+      try { await navigator.share({ files: [file] }); return; }
+      catch (err) { if (err.name === 'AbortError') return; }
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -548,7 +623,6 @@ $('share').onclick = () => { if (ready()) exportImage('christmas-blessing-hd.jpg
 $('save-mine').onclick = () => exportImage('my-christmas-blessing.jpg');
 $('make-own').onclick = () => { location.href = location.origin + location.pathname; };
 
-/* Copy Personal Link */
 $('copy').onclick = async () => {
   if (!ready()) return;
   const { url, text } = buildSharePayload();
@@ -562,6 +636,7 @@ $('copy').onclick = async () => {
 
 function getBestVideoMime() {
   const candidates = [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
     'video/mp4;codecs=avc1,mp4a.40.2',
     'video/mp4;codecs=h264,aac',
     'video/mp4',
@@ -574,20 +649,23 @@ function getBestVideoMime() {
   return '';
 }
 
-/* Render & Directly Share 6s Video Card with Your Background Song */
-$('share-video').onclick = async () => {
+/* Step 1: Render 6s Video with Synchronized Music */
+$('render-video').onclick = async () => {
   if (!ready()) return;
+  if (!img.naturalWidth) { $('status').textContent = 'Please wait for the card to load.'; return; }
   const mimeType = getBestVideoMime();
   if (!mimeType) {
-    $('status').textContent = 'Video recording is not supported in this browser; use WhatsApp Link or HD Picture.';
+    $('status').textContent = 'Video recording is not supported in this browser.';
     return;
   }
 
-  const btn = $('share-video');
+  const btn = $('render-video');
   btn.disabled = true;
+  $('to').disabled = $('from').disabled = true;
+  $('send-video-now').hidden = true;
   $('prog-wrap').hidden = false;
   $('prog-bar').style.width = '0%';
-  $('status').textContent = 'Recording 6s video card with background song...';
+  $('status').textContent = 'Creating video card with music. Keep this screen open...';
 
   const recCanvas = document.createElement('canvas');
   recCanvas.width = 720;
@@ -595,28 +673,15 @@ $('share-video').onclick = async () => {
   const rCtx = recCanvas.getContext('2d');
   const videoStream = recCanvas.captureStream(30);
 
-  // Capture audio from music.mp3 starting at 0:00
-  let combinedStream = videoStream;
-  let audioCtx = null;
-  try {
-    song.pause();
-    song.loop = false;
-    song.currentTime = CLIP_START;
-    await song.play();
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  await audioCtx.resume();
+  const audioDest = audioCtx.createMediaStreamDestination();
+  const activeSrc = await startAudioTrack(audioCtx, audioDest);
 
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const srcNode = audioCtx.createMediaElementSource(song);
-    const destNode = audioCtx.createMediaStreamDestination();
-    srcNode.connect(destNode);
-    srcNode.connect(audioCtx.destination);
-
-    combinedStream = new MediaStream([
-      ...videoStream.getVideoTracks(),
-      ...destNode.stream.getAudioTracks()
-    ]);
-  } catch {
-    // Proceeds cleanly with video even if music.mp3 has not been uploaded yet
-  }
+  const combinedStream = new MediaStream([
+    ...videoStream.getVideoTracks(),
+    ...audioDest.stream.getAudioTracks()
+  ]);
 
   const isMp4 = mimeType.includes('mp4');
   const ext = isMp4 ? 'mp4' : 'webm';
@@ -629,43 +694,31 @@ $('share-video').onclick = async () => {
   const chunks = [];
   recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
 
-  recorder.onstop = async () => {
-    song.pause();
-    song.currentTime = CLIP_START;
+  recorder.onstop = () => {
+    if (activeSrc) { try { activeSrc.stop(); } catch {} }
+    try { audioCtx.close(); } catch {}
     btn.disabled = false;
+    $('to').disabled = $('from').disabled = false;
     $('prog-wrap').hidden = true;
     draw();
 
-    const toClean = $('to').value.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+    const toClean = $('to').value.trim().replace(/[^\p{L}\p{M}\p{N}_-]/gu, '_');
     const filename = `Merry-Christmas-${toClean}.${ext}`;
     const blob = new Blob(chunks, { type: fileMime });
-    const file = new File([blob], filename, { type: fileMime });
 
-    // 1. Mobile (Samsung S23 / iOS): Open native WhatsApp / Share Sheet directly
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      $('status').textContent = 'Opening share menu...';
-      try {
-        await navigator.share({
-          files: [file],
-          title: `Merry Christmas, ${$('to').value.trim()}!`,
-          text: `✨ Merry Christmas, ${$('to').value.trim()}! 🎄`
-        });
-        $('status').textContent = 'Video card shared!';
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') {
-          $('status').textContent = 'Share canceled.';
-          return;
-        }
-      }
-    }
+    if (readyVideoUrl) URL.revokeObjectURL(readyVideoUrl);
+    readyVideoUrl = URL.createObjectURL(blob);
+    readyVideoFile = new File([blob], filename, { type: fileMime });
 
-    // 2. Desktop (Mac Firefox/Chrome): Download video & prompt to drop into open WhatsApp tab
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    a.click();
-    $('status').textContent = `Video downloaded (${filename}) — drag it directly into your WhatsApp tab!`;
+    const canDirectShare = !!(navigator.canShare && navigator.canShare({ files: [readyVideoFile] }));
+    const sendBtn = $('send-video-now');
+    sendBtn.hidden = false;
+    sendBtn.textContent = canDirectShare
+      ? '📤 Tap Here to Share Video Now'
+      : `⬇️ Save & Drop Video into WhatsApp (${ext.toUpperCase()})`;
+    $('status').textContent = canDirectShare
+      ? 'Video with music is ready! Tap the green button above to open WhatsApp.'
+      : 'Video with music is ready! Tap the green button above, then drag the file into WhatsApp Web.';
   };
 
   recorder.start();
@@ -688,6 +741,32 @@ $('share-video').onclick = async () => {
     }
   }
   requestAnimationFrame(renderFrame);
+};
+
+/* Step 2: Fresh User Tap -> Direct Native Share (Mobile) or Save (Desktop) */
+$('send-video-now').onclick = async () => {
+  if (!readyVideoFile) return;
+
+  if (navigator.canShare && navigator.canShare({ files: [readyVideoFile] })) {
+    try {
+      await navigator.share({
+        files: [readyVideoFile],
+        title: `Merry Christmas, ${$('to').value.trim()}!`,
+        text: `✨ Merry Christmas, ${$('to').value.trim()}! 🎄`
+      });
+      $('status').textContent = 'Shared successfully!';
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
+  // Desktop fallback
+  const a = document.createElement('a');
+  a.href = readyVideoUrl;
+  a.download = readyVideoFile.name;
+  a.click();
+  $('status').textContent = `Saved ${readyVideoFile.name} — drag it into your open WhatsApp tab!`;
 };
 </script>
 </body>

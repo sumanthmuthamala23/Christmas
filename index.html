@@ -14,7 +14,6 @@
   :root {
     --gold-light: #fff3b0;
     --gold-mid: #ffd15c;
-    --gold-deep: #b8860b;
     --bg-core: #0a193c;
     --bg-edge: #020612;
   }
@@ -31,12 +30,7 @@
     align-items: center;
     overflow-x: hidden;
   }
-  #bg-stars {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-  }
+  #bg-stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
   main {
     position: relative;
     z-index: 1;
@@ -46,18 +40,14 @@
     flex-direction: column;
     align-items: center;
   }
-  .arena {
-    width: 100%;
-    perspective: 1200px;
-    margin: 4px 0 16px;
-  }
+  .arena { width: 100%; perspective: 1200px; margin: 4px 0 16px; }
   .card-stage {
     position: relative;
     width: 100%;
     aspect-ratio: 2 / 3;
     border-radius: 16px;
     transform-style: preserve-3d;
-    transition: transform 0.18s ease-out, box-shadow 0.4s ease;
+    transition: transform 0.18s ease-out;
     box-shadow:
       0 22px 55px rgba(0, 0, 0, 0.78),
       0 0 32px rgba(255, 209, 92, 0.22),
@@ -72,17 +62,8 @@
     0% { opacity: 0; transform: scale(0.88) rotateY(-12deg) translateY(24px); filter: brightness(1.6) blur(4px); }
     100% { opacity: 1; transform: scale(1) rotateY(0deg) translateY(0); filter: brightness(1) blur(0); }
   }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 16px;
-  }
-  #fx-canvas {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
+  canvas { display: block; width: 100%; height: 100%; border-radius: 16px; }
+  #fx-canvas { position: absolute; inset: 0; pointer-events: none; }
   .sheen {
     position: absolute;
     inset: 0;
@@ -124,7 +105,7 @@
 
   .panel {
     width: 100%;
-    background: rgba(13, 28, 66, 0.72);
+    background: rgba(13, 28, 66, 0.75);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 209, 92, 0.35);
     border-radius: 16px;
@@ -156,10 +137,7 @@
     font: 600 15px 'Plus Jakarta Sans', sans-serif;
     outline: none;
   }
-  input:focus {
-    border-color: var(--gold-light);
-    box-shadow: 0 0 0 3px rgba(255, 209, 92, 0.2);
-  }
+  input:focus { border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(255, 209, 92, 0.2); }
   .btn {
     width: 100%;
     padding: 13px 16px;
@@ -180,6 +158,10 @@
     background: linear-gradient(135deg, #ffe27a 0%, #f5b921 55%, #d4940a 100%);
     color: #161104;
     box-shadow: 0 6px 18px rgba(245, 185, 33, 0.35);
+  }
+  .btn-wa {
+    background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+    color: #fff;
   }
   .btn-gold {
     background: linear-gradient(135deg, #1b5e43 0%, #14532d 100%);
@@ -227,6 +209,9 @@
 
 <canvas id="bg-stars"></canvas>
 
+<!-- Background Song (Place music.mp3 in your GitHub repo root) -->
+<audio id="bg-song" src="music.mp3" preload="auto" crossorigin="anonymous"></audio>
+
 <div id="curtain" hidden>
   <div class="star-emblem">✦</div>
   <div class="curtain-title" id="curtain-heading">A Christmas Blessing For You</div>
@@ -250,9 +235,10 @@
       <input id="to" placeholder="Well-wisher's name" aria-label="Their name">
       <input id="from" value="Sumanth" aria-label="Your name">
     </div>
-    <button class="btn btn-video" id="share-video">🎬 Share Animated Video Card</button>
+    <button class="btn btn-video" id="share-video">🎬 Share Animated Video Card (with Music)</button>
+    <button class="btn btn-wa" id="share-wa">💬 Share Interactive Link on WhatsApp</button>
     <button class="btn btn-gold" id="share">🖼️ Share HD Picture Card</button>
-    <button class="btn btn-outline" id="copy">✨ Copy Cinematic Arena Link</button>
+    <button class="btn btn-outline" id="copy">📋 Copy Personal Link</button>
     <div class="progress-wrap" id="prog-wrap" hidden>
       <div class="progress-bar" id="prog-bar"></div>
     </div>
@@ -275,6 +261,11 @@ const canvas = $('c');
 const ctx = canvas.getContext('2d');
 const fxCanvas = $('fx-canvas');
 const fxCtx = fxCanvas.getContext('2d');
+const song = $('bg-song');
+
+// Best melodic opening segment of the attached music-box carol (0:00 to 0:06)
+const CLIP_START = 0.0;
+const CLIP_DURATION = 6.0;
 
 const img = new Image();
 img.crossOrigin = 'anonymous';
@@ -343,10 +334,9 @@ function draw(videoProgress = -1) {
   const H = canvas.height; // 2160
   ctx.clearRect(0, 0, W, H);
 
-  // Subtle cinematic zoom-in during video export (1.0 -> 1.04)
   ctx.save();
   if (videoProgress >= 0) {
-    const scale = 1 + 0.04 * Math.sin(videoProgress * Math.PI * 0.5);
+    const scale = 1 + 0.045 * Math.sin(videoProgress * Math.PI * 0.5);
     ctx.translate(W / 2, H / 2);
     ctx.scale(scale, scale);
     ctx.translate(-W / 2, -H / 2);
@@ -358,8 +348,7 @@ function draw(videoProgress = -1) {
   const from = (q.get('to') ? (q.get('from') || '') : $('from').value).trim();
   const centerX = 1005;
 
-  // Smooth fade-in of name during first 35% of video
-  const textAlpha = videoProgress >= 0 ? Math.min(1, videoProgress / 0.32) : 1;
+  const textAlpha = videoProgress >= 0 ? Math.min(1, videoProgress / 0.28) : 1;
   const slideOffset = videoProgress >= 0 ? (1 - textAlpha) * 24 : 0;
 
   if (name) {
@@ -396,9 +385,8 @@ function draw(videoProgress = -1) {
     ctx.restore();
   }
 
-  // Golden light sweep across card during video playback
-  if (videoProgress >= 0.15 && videoProgress <= 0.75) {
-    const phase = (videoProgress - 0.15) / 0.6;
+  if (videoProgress >= 0.15 && videoProgress <= 0.78) {
+    const phase = (videoProgress - 0.15) / 0.63;
     const sx = W * (-0.3 + phase * 1.6);
     const sweep = ctx.createLinearGradient(sx - 220, 0, sx + 220, H * 0.45);
     sweep.addColorStop(0, 'rgba(255,255,255,0)');
@@ -500,29 +488,7 @@ stage.addEventListener('touchmove', e => {
 stage.addEventListener('mouseleave', () => { stage.style.transform = 'rotateY(0deg) rotateX(0deg)'; });
 stage.addEventListener('touchend', () => { stage.style.transform = 'rotateY(0deg) rotateX(0deg)'; });
 
-/* Synthesized Bell Chime (supports optional MediaStreamAudioDestinationNode for video recording) */
-function playChime(destNode = null) {
-  try {
-    const ac = destNode ? destNode.context : new (window.AudioContext || window.webkitAudioContext)();
-    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-    notes.forEach((freq, idx) => {
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = freq;
-      const start = ac.currentTime + 0.15 + idx * 0.28;
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.14, start + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.5);
-      osc.connect(gain);
-      if (destNode) gain.connect(destNode);
-      else gain.connect(ac.destination);
-      osc.start(start);
-      osc.stop(start + 1.55);
-    });
-  } catch {}
-}
-
+/* Recipient Reveal */
 if (hasRecipient) {
   const toName = q.get('to').trim();
   const fromName = (q.get('from') || '').trim();
@@ -532,7 +498,9 @@ if (hasRecipient) {
   if (fromName) $('curtain-sender').textContent = `A special blessing from ${fromName}`;
 
   $('open-btn').onclick = () => {
-    playChime();
+    song.currentTime = CLIP_START;
+    song.loop = true;
+    song.play().catch(() => {});
     $('curtain').classList.add('opened');
     stage.classList.add('reveal-anim');
     $('sheen').classList.add('sweep');
@@ -544,6 +512,22 @@ if (hasRecipient) {
 
 $('to').oninput = $('from').oninput = () => draw();
 const ready = () => $('to').value.trim() || ($('status').textContent = "Enter a well-wisher's name first.", false);
+
+function buildSharePayload() {
+  const toVal = $('to').value.trim();
+  const fromVal = $('from').value.trim();
+  const url = location.origin + location.pathname + '?' + new URLSearchParams({ to: toVal, from: fromVal });
+  const text = `✨ *Merry Christmas, ${toVal}!* 🎄\nTap to unwrap your personal Christmas blessing:\n${url}`;
+  return { toVal, fromVal, url, text };
+}
+
+/* Direct WhatsApp Share (Works on Desktop & Mobile) */
+$('share-wa').onclick = () => {
+  if (!ready()) return;
+  const { text } = buildSharePayload();
+  window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  $('status').textContent = 'Opening WhatsApp...';
+};
 
 /* Share HD Image Card */
 function exportImage(filename) {
@@ -557,29 +541,25 @@ function exportImage(filename) {
     a.href = URL.createObjectURL(blob);
     a.download = filename;
     a.click();
-    $('status').textContent = 'HD Card downloaded.';
+    $('status').textContent = 'HD Card saved to Downloads.';
   }, 'image/jpeg', 0.96);
 }
 $('share').onclick = () => { if (ready()) exportImage('christmas-blessing-hd.jpg'); };
 $('save-mine').onclick = () => exportImage('my-christmas-blessing.jpg');
 $('make-own').onclick = () => { location.href = location.origin + location.pathname; };
 
-/* Copy Cinematic Link */
+/* Copy Personal Link */
 $('copy').onclick = async () => {
   if (!ready()) return;
-  const toVal = $('to').value.trim();
-  const fromVal = $('from').value.trim();
-  const url = location.origin + location.pathname + '?' + new URLSearchParams({ to: toVal, from: fromVal });
-  const invite = `✨ *Merry Christmas, ${toVal}!* 🎄\nTap to unwrap your personal Christmas blessing:\n${url}`;
+  const { url, text } = buildSharePayload();
   try {
-    await navigator.clipboard.writeText(invite);
-    $('status').textContent = 'Personal link & message copied—ready to paste on WhatsApp!';
+    await navigator.clipboard.writeText(text);
+    $('status').textContent = 'Personal link & greeting copied!';
   } catch {
     $('status').textContent = url;
   }
 };
 
-/* Pick Best Shareable Video Format (MP4 first for WhatsApp/Android, WebM fallback) */
 function getBestVideoMime() {
   const candidates = [
     'video/mp4;codecs=avc1,mp4a.40.2',
@@ -594,12 +574,12 @@ function getBestVideoMime() {
   return '';
 }
 
-/* Direct Shareable Animated Video Card (4.5s MP4 with Chime Audio) */
+/* Render & Directly Share 6s Video Card with Your Background Song */
 $('share-video').onclick = async () => {
   if (!ready()) return;
   const mimeType = getBestVideoMime();
   if (!mimeType) {
-    $('status').textContent = 'Video export is not supported on this browser; use HD Picture Card.';
+    $('status').textContent = 'Video recording is not supported in this browser; use WhatsApp Link or HD Picture.';
     return;
   }
 
@@ -607,26 +587,36 @@ $('share-video').onclick = async () => {
   btn.disabled = true;
   $('prog-wrap').hidden = false;
   $('prog-bar').style.width = '0%';
-  $('status').textContent = 'Creating animated video card (4.5s)...';
+  $('status').textContent = 'Recording 6s video card with background song...';
 
   const recCanvas = document.createElement('canvas');
   recCanvas.width = 720;
   recCanvas.height = 1080;
   const rCtx = recCanvas.getContext('2d');
-
-  // Combine video stream + synthesized chime audio stream
   const videoStream = recCanvas.captureStream(30);
+
+  // Capture audio from music.mp3 starting at 0:00
   let combinedStream = videoStream;
   let audioCtx = null;
   try {
+    song.pause();
+    song.loop = false;
+    song.currentTime = CLIP_START;
+    await song.play();
+
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const audioDest = audioCtx.createMediaStreamDestination();
-    playChime(audioDest);
+    const srcNode = audioCtx.createMediaElementSource(song);
+    const destNode = audioCtx.createMediaStreamDestination();
+    srcNode.connect(destNode);
+    srcNode.connect(audioCtx.destination);
+
     combinedStream = new MediaStream([
       ...videoStream.getVideoTracks(),
-      ...audioDest.stream.getAudioTracks()
+      ...destNode.stream.getAudioTracks()
     ]);
-  } catch {}
+  } catch {
+    // Proceeds cleanly with video even if music.mp3 has not been uploaded yet
+  }
 
   const isMp4 = mimeType.includes('mp4');
   const ext = isMp4 ? 'mp4' : 'webm';
@@ -640,26 +630,27 @@ $('share-video').onclick = async () => {
   recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
 
   recorder.onstop = async () => {
-    if (audioCtx) { try { audioCtx.close(); } catch {} }
+    song.pause();
+    song.currentTime = CLIP_START;
     btn.disabled = false;
     $('prog-wrap').hidden = true;
-    draw(); // Reset static canvas
+    draw();
 
     const toClean = $('to').value.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
     const filename = `Merry-Christmas-${toClean}.${ext}`;
     const blob = new Blob(chunks, { type: fileMime });
     const file = new File([blob], filename, { type: fileMime });
 
-    // Directly launch native mobile share sheet (WhatsApp, Instagram, etc.)
+    // 1. Mobile (Samsung S23 / iOS): Open native WhatsApp / Share Sheet directly
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      $('status').textContent = 'Opening share sheet...';
+      $('status').textContent = 'Opening share menu...';
       try {
         await navigator.share({
           files: [file],
           title: `Merry Christmas, ${$('to').value.trim()}!`,
           text: `✨ Merry Christmas, ${$('to').value.trim()}! 🎄`
         });
-        $('status').textContent = 'Animated video card shared!';
+        $('status').textContent = 'Video card shared!';
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') {
@@ -669,20 +660,20 @@ $('share-video').onclick = async () => {
       }
     }
 
-    // Fallback download for desktop browsers
+    // 2. Desktop (Mac Firefox/Chrome): Download video & prompt to drop into open WhatsApp tab
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = filename;
     a.click();
-    $('status').textContent = `Video saved (${ext.toUpperCase()}). Attach it in WhatsApp!`;
+    $('status').textContent = `Video downloaded (${filename}) — drag it directly into your WhatsApp tab!`;
   };
 
   recorder.start();
   const start = performance.now();
-  const duration = 4500;
+  const durationMs = CLIP_DURATION * 1000;
 
   function renderFrame(now) {
-    const progress = Math.min((now - start) / duration, 1);
+    const progress = Math.min((now - start) / durationMs, 1);
     $('prog-bar').style.width = `${Math.round(progress * 100)}%`;
 
     draw(progress);
